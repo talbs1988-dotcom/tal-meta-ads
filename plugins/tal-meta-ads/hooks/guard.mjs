@@ -86,6 +86,26 @@ const PROTECTED_PATHS = [
   "created-ids",
 ];
 
+// החריג היחיד: הרצה של שני סקריפטי התמונות מתוך הפלאגין המותקן. מוציאים מהפקודה רק את
+// "node <נתיב>/generate-images.mjs" או "python3 <נתיב>/composite-photo.py", וכל שאר הפקודה
+// עוברת את כל הבדיקות. לכן מחיקה, העתקה או כתיבה לתוך הפלאגין נשארות חסומות.
+const SCRIPT_TAIL = String.raw`[\\/]skills[\\/]ad-creative[\\/]scripts[\\/]`;
+const PATH_START = String.raw`(?:~|\$HOME|\$\{HOME\}|[A-Za-z]:|\/)`;
+const runScript = (program, file) =>
+  new RegExp(
+    String.raw`(?<![^\s;&|(])${program}\s+(?:` +
+      String.raw`"${PATH_START}(?:(?!\.\.)[^"'\x60$;&|<>()\n])*${SCRIPT_TAIL}${file}"` +
+      String.raw`|'${PATH_START}(?:(?!\.\.)[^"'\x60$;&|<>()\n])*${SCRIPT_TAIL}${file}'` +
+      String.raw`|${PATH_START}(?:(?!\.\.)[^\s"'\x60$;&|<>()])*${SCRIPT_TAIL}${file}` +
+      String.raw`)(?=[\s;&|)]|$)`,
+    "g",
+  );
+const RUN_IMAGES = runScript("node", String.raw`generate-images\.mjs`);
+const RUN_PHOTO = runScript(
+  String.raw`(?:python3?|py)`,
+  String.raw`composite-photo\.py`,
+);
+
 function readInput() {
   try {
     return JSON.parse(fs.readFileSync(0, "utf8") || "{}");
@@ -144,7 +164,8 @@ function topLevelId(resp, field) {
         return;
       }
     }
-    if (Array.isArray(v)) v.forEach((b) => b && b.text !== undefined && add(b.text));
+    if (Array.isArray(v))
+      v.forEach((b) => b && b.text !== undefined && add(b.text));
     else if (v && typeof v === "object") {
       candidates.push(v);
       if (Array.isArray(v.content)) add(v.content);
@@ -182,7 +203,9 @@ if (mode === "pre") {
     process.exit(0);
   }
   if (tool === "Bash") {
-    const cmd = String(args.command || "");
+    const cmd = String(args.command || "")
+      .replace(RUN_IMAGES, "RUN")
+      .replace(RUN_PHOTO, "RUN");
     if (
       touchesProtected(cmd) ||
       /plugin\s+(disable|uninstall|remove)\b[^\n]*tal-meta-ads/.test(cmd) ||
@@ -198,7 +221,8 @@ if (mode === "pre") {
   const name = shortName(tool);
   if (!name) process.exit(0);
   // כלים של שרתים אחרים שגם השם שלהם מתחיל ב-ads_ (למשל Ads Studio של Higgsfield)
-  if (name.startsWith("ads_studio_") || /higgsfield/i.test(tool)) process.exit(0);
+  if (name.startsWith("ads_studio_") || /higgsfield/i.test(tool))
+    process.exit(0);
   if (READ_ONLY.test(name) || UPLOADS.has(name)) process.exit(0);
 
   const copied = COPY_FIELDS.filter(
