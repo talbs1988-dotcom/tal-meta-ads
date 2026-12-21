@@ -12,6 +12,15 @@
         ]
       },
       {
+        "matcher": "mcp__.*__(ads_create_ad_set|ads_update_entity|meta_ads_write)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/placements.mjs\" || { echo 'חסימת מיקומים: הבדיקה לא רצה (חסר node?), ולכן לא יוצרים ולא משנים סדרת מודעות.' >&2; exit 2; }"
+          }
+        ]
+      },
+      {
         "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
         "hooks": [
           {

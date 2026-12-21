@@ -90,13 +90,13 @@ of the design around this circle, leaving it clear.
 **ואז פקודה אחת, עם אותם מספרים בדיוק:**
 
 ```bash
-python3 scripts/composite-photo.py circle design.png photo.jpg out.png 700 520 190 8
+python3 "[תיקיית ad-creative]/scripts/composite-photo.py" circle design.png photo.jpg out.png 700 520 190 8
 ```
 
 מיקום חלופי למלבן (למשל דמות בגוף מלא בצד):
 
 ```bash
-python3 scripts/composite-photo.py rect design.png photo.jpg out.png 560 300 400 520 24
+python3 "[תיקיית ad-creative]/scripts/composite-photo.py" rect design.png photo.jpg out.png 560 300 400 520 24
 ```
 
 ### איך מבקשים מהמשתמש את התמונה
@@ -169,8 +169,10 @@ no watermarks, no people, no illustration, no flat design.
 
 ### שלב 3 — לייצר 4–6 בבת אחת
 
+`[תיקיית ad-creative]` = הנתיב המלא של תיקיית הסקיל הזה, בתוך מירכאות. מריצים כל סקריפט בפקודה אחת לבד, בלי `cd` לפני ובלי לחבר פקודות, כי אחרת חסימת הבטיחות עוצרת אותה.
+
 ```bash
-node scripts/generate-images.mjs prompts.json ./out
+node "[תיקיית ad-creative]/scripts/generate-images.mjs" prompts.json ./out
 ```
 
 `prompts.json` = `[{ "id": "v1-hero", "prompt": "..." }, ...]`
@@ -204,7 +206,9 @@ node scripts/generate-images.mjs prompts.json ./out
 OPENAI_API_KEY=sk-...
 ```
 
-בקובץ `.env` בתיקיית העבודה, או כמשתנה סביבה.
+בקובץ `.env` בתיקייה הראשית של מוח העסק, או בתיקיית העבודה כשאין מוח. אפשר גם כמשתנה סביבה. הסקריפט מוצא את הקובץ לבד, גם כשמריצים אותו מתיקייה פנימית.
+
+לא פותחים את הקובץ. כדי לבדוק אם המפתח קיים: `node "[תיקיית ad-creative]/scripts/generate-images.mjs" --check`. התשובה היא רק "קיים" או "חסר".
 
 ## מלכודות
 
